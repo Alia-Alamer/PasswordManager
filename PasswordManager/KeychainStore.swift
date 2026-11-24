@@ -72,10 +72,57 @@ actor KeychainStore {
     }
 
     func loadPassword(for item: PasswordItem) async throws -> String {
-        return ""
+        let context = LAContext()
+        context.localizedReason = "Face ID zum Anzeigen des Passworts verwenden"
+
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: item.id.uuidString,
+            kSecReturnData as String: true,
+            kSecUseAuthenticationContext as String: context,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+
+        var result: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+
+        if status == errSecSuccess {
+            guard let data = result as? Data,
+                  let password = String(data: data, encoding: .utf8) else {
+                throw KeychainError(message: "Passwort konnte nicht gelesen werden")
+            }
+            return password
+        }
+
+        if status == errSecItemNotFound {
+            throw KeychainError(message: "Eintrag nicht gefunden")
+        }
+
+        if status == errSecUserCanceled {
+            throw KeychainError(message: "Face ID abgebrochen")
+        }
+
+        if status == errSecAuthFailed {
+            throw KeychainError(message: "Face ID nicht erkannt oder neu eingerichtet")
+        }
+
+        throw KeychainError(message: "Fehler beim Laden: \(status)")
     }
 
     func delete(item: PasswordItem) async throws {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: item.id.uuidString
+        ]
 
+        let status = SecItemDelete(query as CFDictionary)
+
+        if status == errSecSuccess || status == errSecItemNotFound {
+            return
+        }
+
+        throw KeychainError(message: "Fehler beim Löschen: \(status)")
     }
 }
