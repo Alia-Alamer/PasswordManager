@@ -15,29 +15,42 @@ struct KeychainError: Error {
 
 actor KeychainStore {
     private let service = "de.fh.PasswordManager"
+    private let metaSuffix = ".meta"
+    private let passwordSuffix = ".password"
 
-    func save(item: PasswordItem, password: String) async throws {
-        guard let passwordData = password.data(using: .utf8) else {
-            throw KeychainError(message: "Passwort konnte nicht umgewandelt werden")
-        }
+    private func metaAccount(for id: UUID) -> String {
+        id.uuidString + metaSuffix
+    }
 
-        var error: Unmanaged<CFError>?
-        guard let accessControl = SecAccessControlCreateWithFlags(
-            nil,
-            kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
-            .biometryCurrentSet,
-            &error
-        ) else {
-            throw KeychainError(message: "Face-ID-Schutz konnte nicht erstellt werden")
-        }
+    private func passwordAccount(for id: UUID) -> String {
+        id.uuidString + passwordSuffix
+    }
 
-        let query: [String: Any] = [
+    func save(id: UUID, metaData: Data, passwordData: Data) async throws {
+        try await saveData(account: metaAccount(for: id), data: metaData, protected: false)
+        try await saveData(account: passwordAccount(for: id), data: passwordData, protected: true)
+    }
+
+    private func saveData(account: String, data: Data, protected: Bool) async throws {
+        var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: item.id.uuidString,
-            kSecValueData as String: passwordData,
-            kSecAttrAccessControl as String: accessControl
+            kSecAttrAccount as String: account,
+            kSecValueData as String: data
         ]
+
+        if protected {
+            var error: Unmanaged<CFError>?
+            guard let accessControl = SecAccessControlCreateWithFlags(
+                nil,
+                kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
+                .biometryCurrentSet,
+                &error
+            ) else {
+                throw KeychainError(message: "Face-ID-Schutz konnte nicht erstellt werden")
+            }
+            query[kSecAttrAccessControl as String] = accessControl
+        }
 
         let status = SecItemAdd(query as CFDictionary, nil)
 
@@ -49,12 +62,25 @@ actor KeychainStore {
             let searchQuery: [String: Any] = [
                 kSecClass as String: kSecClassGenericPassword,
                 kSecAttrService as String: service,
-                kSecAttrAccount as String: item.id.uuidString
+                kSecAttrAccount as String: account
             ]
 
-            let updateAttributes: [String: Any] = [
-                kSecValueData as String: passwordData
+            var updateAttributes: [String: Any] = [
+                kSecValueData as String: data
             ]
+
+            if protected {
+                var error: Unmanaged<CFError>?
+                guard let accessControl = SecAccessControlCreateWithFlags(
+                    nil,
+                    kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
+                    .biometryCurrentSet,
+                    &error
+                ) else {
+                    throw KeychainError(message: "Face-ID-Schutz konnte nicht erstellt werden")
+                }
+                updateAttributes[kSecAttrAccessControl as String] = accessControl
+            }
 
             let updateStatus = SecItemUpdate(
                 searchQuery as CFDictionary,
@@ -71,14 +97,48 @@ actor KeychainStore {
         throw KeychainError(message: "Fehler beim Speichern: \(status)")
     }
 
-    func loadPassword(for item: PasswordItem) async throws -> String {
+    func loadAllMetaData() async throws -> [Data] {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecMatchLimit as String: kSecMatchLimitAll,
+            kSecReturnAttributes as String: true,
+            kSecReturnData as String: true
+        ]
+
+        var result: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+
+        if status == errSecItemNotFound {
+            return []
+        }
+
+        guard status == errSecSuccess else {
+            throw KeychainError(message: "Fehler beim Laden der Einträge: \(status)")
+        }
+
+        guard let items = result as? [[String: Any]] else {
+            return []
+        }
+
+        return items.compactMap { attributes -> Data? in
+            guard let account = attributes[kSecAttrAccount as String] as? String,
+                  account.hasSuffix(metaSuffix),
+                  let data = attributes[kSecValueData as String] as? Data else {
+                return nil
+            }
+            return data
+        }
+    }
+
+    func loadPassword(for id: UUID) async throws -> String {
         let context = LAContext()
         context.localizedReason = "Face ID zum Anzeigen des Passworts verwenden"
 
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: item.id.uuidString,
+            kSecAttrAccount as String: passwordAccount(for: id),
             kSecReturnData as String: true,
             kSecUseAuthenticationContext as String: context,
             kSecMatchLimit as String: kSecMatchLimitOne
@@ -110,11 +170,16 @@ actor KeychainStore {
         throw KeychainError(message: "Fehler beim Laden: \(status)")
     }
 
-    func delete(item: PasswordItem) async throws {
+    func delete(id: UUID) async throws {
+        try await delete(account: metaAccount(for: id))
+        try await delete(account: passwordAccount(for: id))
+    }
+
+    private func delete(account: String) async throws {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: item.id.uuidString
+            kSecAttrAccount as String: account
         ]
 
         let status = SecItemDelete(query as CFDictionary)
