@@ -13,8 +13,9 @@ struct AddEntryView: View {
     @State private var title = ""
     @State private var username = ""
     @State private var password = ""
+    @State private var isSaving = false
 
-    var onSave: (String, String) -> Void
+    var onSave: (String, String, String) async -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -60,20 +61,28 @@ struct AddEntryView: View {
 
             // Speichern-Button
             Button(action: {
-                if !title.isEmpty && !password.isEmpty {
-                    onSave(title, username)
+                Task {
+                    isSaving = true
+                    await onSave(title, username, password)
+                    isSaving = false
                     dismiss()
                 }
             }) {
-                Text("Speichern")
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(title.isEmpty || password.isEmpty ? Color.gray : Color.green)
-                    .cornerRadius(12)
+                HStack {
+                    if isSaving {
+                        ProgressView()
+                            .tint(.white)
+                    }
+                    Text("Speichern")
+                }
+                .font(.headline)
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(title.isEmpty || password.isEmpty ? Color.gray : Color.green)
+                .cornerRadius(12)
             }
-            .disabled(title.isEmpty || password.isEmpty)
+            .disabled(title.isEmpty || password.isEmpty || isSaving)
             .padding(.horizontal)
             .padding(.bottom, 20)
         }
@@ -83,7 +92,7 @@ struct AddEntryView: View {
 }
 
 #Preview {
-    AddEntryView { title, username in
-        print("Gespeichert: \(title), \(username)")
+    AddEntryView { title, username, password in
+        print("Gespeichert: \(title), \(username), \(password)")
     }
 }
