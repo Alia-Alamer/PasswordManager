@@ -6,7 +6,8 @@
 //
 
 import Foundation
-import SwiftUI
+import Observation
+import LocalAuthentication
 
 @MainActor
 @Observable
@@ -63,6 +64,14 @@ class ManagerViewModel {
     func loadPassword(for id: UUID) async -> String? {
         errorMessage = nil
 
+        #if targetEnvironment(simulator)
+        let authenticated = await authenticateForSimulator()
+        guard authenticated else {
+            errorMessage = "Face ID wurde abgebrochen."
+            return nil
+        }
+        #endif
+
         do {
             return try await store.loadPassword(for: id)
         } catch let error as KeychainError {
@@ -97,5 +106,24 @@ class ManagerViewModel {
             errorMessage = error.message
         }
     }
+
+    #if targetEnvironment(simulator)
+    private func authenticateForSimulator() async -> Bool {
+        let context = LAContext()
+        var error: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {
+            return false
+        }
+
+        do {
+            return try await context.evaluatePolicy(
+                .deviceOwnerAuthenticationWithBiometrics,
+                localizedReason: "Face ID zum Anzeigen des Passworts verwenden"
+            )
+        } catch {
+            return false
+        }
+    }
+    #endif
 }
 
