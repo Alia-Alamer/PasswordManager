@@ -6,8 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		11EBBFA630C5E841000AE66B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 11D90E6030AE1D5A006D607D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 11D90E6730AE1D5A006D607D;
+			remoteInfo = PasswordManager;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		11D90E6830AE1D5A006D607D /* PasswordManager.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PasswordManager.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		11EBBFA230C5E841000AE66B /* PasswordManagerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PasswordManagerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +27,22 @@
 			path = PasswordManager;
 			sourceTree = "<group>";
 		};
+		11EBBFA330C5E841000AE66B /* PasswordManagerTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PasswordManagerTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		11D90E6530AE1D5A006D607D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		11EBBF9F30C5E841000AE66B /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,6 +56,7 @@
 			isa = PBXGroup;
 			children = (
 				11D90E6A30AE1D5A006D607D /* PasswordManager */,
+				11EBBFA330C5E841000AE66B /* PasswordManagerTests */,
 				11D90E6930AE1D5A006D607D /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +65,7 @@
 			isa = PBXGroup;
 			children = (
 				11D90E6830AE1D5A006D607D /* PasswordManager.app */,
+				11EBBFA230C5E841000AE66B /* PasswordManagerTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -70,6 +95,29 @@
 			productReference = 11D90E6830AE1D5A006D607D /* PasswordManager.app */;
 			productType = "com.apple.product-type.application";
 		};
+		11EBBFA130C5E841000AE66B /* PasswordManagerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 11EBBFA830C5E841000AE66B /* Build configuration list for PBXNativeTarget "PasswordManagerTests" */;
+			buildPhases = (
+				11EBBF9E30C5E841000AE66B /* Sources */,
+				11EBBF9F30C5E841000AE66B /* Frameworks */,
+				11EBBFA030C5E841000AE66B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				11EBBFA730C5E841000AE66B /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				11EBBFA330C5E841000AE66B /* PasswordManagerTests */,
+			);
+			name = PasswordManagerTests;
+			packageProductDependencies = (
+			);
+			productName = PasswordManagerTests;
+			productReference = 11EBBFA230C5E841000AE66B /* PasswordManagerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -82,6 +130,10 @@
 				TargetAttributes = {
 					11D90E6730AE1D5A006D607D = {
 						CreatedOnToolsVersion = 26.3;
+					};
+					11EBBFA130C5E841000AE66B = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = 11D90E6730AE1D5A006D607D;
 					};
 				};
 			};
@@ -100,12 +152,20 @@
 			projectRoot = "";
 			targets = (
 				11D90E6730AE1D5A006D607D /* PasswordManager */,
+				11EBBFA130C5E841000AE66B /* PasswordManagerTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		11D90E6630AE1D5A006D607D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		11EBBFA030C5E841000AE66B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +182,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		11EBBF9E30C5E841000AE66B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		11EBBFA730C5E841000AE66B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 11D90E6730AE1D5A006D607D /* PasswordManager */;
+			targetProxy = 11EBBFA630C5E841000AE66B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		11D90E7130AE1D5B006D607D /* Debug */ = {
@@ -310,6 +385,48 @@
 			};
 			name = Release;
 		};
+		11EBBFA930C5E841000AE66B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = at.fhjoanneum.msd.PasswordManagerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PasswordManager.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PasswordManager";
+			};
+			name = Debug;
+		};
+		11EBBFAA30C5E841000AE66B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = at.fhjoanneum.msd.PasswordManagerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PasswordManager.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PasswordManager";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -327,6 +444,15 @@
 			buildConfigurations = (
 				11D90E7430AE1D5B006D607D /* Debug */,
 				11D90E7530AE1D5B006D607D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		11EBBFA830C5E841000AE66B /* Build configuration list for PBXNativeTarget "PasswordManagerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				11EBBFA930C5E841000AE66B /* Debug */,
+				11EBBFAA30C5E841000AE66B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
